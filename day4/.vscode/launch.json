@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug solution (Ubuntu GDB)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "/mnt/c/Users/yeeha/OneDrive/Documents/aoc26/day4/solution",
+      "args": [
+        "example.txt"
+      ],
+      "stopAtEntry": true,
+      "cwd": "/mnt/c/Users/yeeha/OneDrive/Documents/aoc26/day4",
+      "externalConsole": false,
+      "avoidWindowsConsoleRedirection": true,
+      "MIMode": "gdb",
+      "pipeTransport": {
+        "pipeCwd": "${workspaceFolder}",
+        "pipeProgram": "${env:WINDIR}\\System32\\wsl.exe",
+        "pipeArgs": [
+          "-d",
+          "Ubuntu",
+          "--exec"
+        ],
+        "debuggerPath": "/usr/bin/gdb",
+        "quoteArgs": false
+      },
+      "sourceFileMap": {
+        "/mnt/c/Users/yeeha/OneDrive/Documents/aoc26/day4": "${workspaceFolder}"
+      },
+      "preLaunchTask": "Build solution (Ubuntu Make)"
+    }
+  ]
+}

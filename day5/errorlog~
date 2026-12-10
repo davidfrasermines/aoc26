@@ -1,0 +1,62 @@
+solution.cpp: In function ‘long long int punch_in(std::vector<int>)’:
+solution.cpp:69:30: error: expected ‘;’ before ‘total’
+   69 |           cout << "press 3 ,"
+      |                              ^
+      |                              ;
+   70 |             total = app(total, 3);
+      |             ~~~~~             
+solution.cpp:72:30: error: expected ‘;’ before ‘total’
+   72 |           cout << "press 6 ,"
+      |                              ^
+      |                              ;
+   73 |             total = app(total, 6);
+      |             ~~~~~             
+solution.cpp:75:29: error: expected ‘;’ before ‘total’
+   75 |           cout << "mult 7 ,"
+      |                             ^
+      |                             ;
+   76 |             total = mult_a(total,7);
+      |             ~~~~~            
+solution.cpp:78:29: error: expected ‘;’ before ‘total’
+   78 |           cout << "mult 9 ,"
+      |                             ^
+      |                             ;
+   79 |             total = mult_a(total,9);
+      |             ~~~~~            
+solution.cpp:81:28: error: expected ‘;’ before ‘total’
+   81 |           cout << "div 3 ,"
+      |                            ^
+      |                            ;
+   82 |             total = div_a(total,3);
+      |             ~~~~~           
+solution.cpp:84:39: error: expected ‘;’ before ‘total’
+   84 |           cout << "replace 0 with 9 ,"
+      |                                       ^
+      |                                       ;
+   85 |             total = a_b(total,0,9);
+      |             ~~~~~                      
+solution.cpp:87:39: error: expected ‘;’ before ‘total’
+   87 |           cout << "replace 1 with 9 ,"
+      |                                       ^
+      |                                       ;
+   88 |             total = a_b(total,1,9);
+      |             ~~~~~                      
+solution.cpp:90:26: error: expected ‘;’ before ‘total’
+   90 |           cout << "oct, "
+      |                          ^
+      |                          ;
+   91 |             total = oct(total);
+      |             ~~~~~         
+solution.cpp:93:27: error: expected ‘;’ before ‘total’
+   93 |           cout << "bksp, "
+      |                           ^
+      |                           ;
+   94 |             total = bksp(total);
+      |             ~~~~~          
+solution.cpp: In function ‘int main()’:
+solution.cpp:127:7: error: ‘total’ was not declared in this scope
+  127 |       total += num;
+      |       ^~~~~
+solution.cpp:122:15: warning: unused variable ‘hi’ [-Wunused-variable]
+  122 |     long long hi = brute(v,1);
+      |               ^~

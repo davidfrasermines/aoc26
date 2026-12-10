@@ -1,0 +1,4 @@
+solution2.cpp: In function ‘int main()’:
+solution2.cpp:31:19: warning: statement has no effect [-Wunused-value]
+   31 |                 1 == 1;
+      |                 ~~^~~~

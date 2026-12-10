@@ -1,0 +1,30 @@
+solution2.cpp:9:8: error: ‘vector’ was not declared in this scope
+    9 | vector<vector<pair<int,long long>>> all_values;
+      |        ^~~~~~
+solution2.cpp:5:1: note: ‘std::vector’ is defined in header ‘<vector>’; this is probably fixable by adding ‘#include <vector>’
+    4 | #include <utility>
+  +++ |+#include <vector>
+    5 | 
+solution2.cpp:9:8: error: ‘vector’ was not declared in this scope
+    9 | vector<vector<pair<int,long long>>> all_values;
+      |        ^~~~~~
+solution2.cpp:9:8: note: ‘std::vector’ is defined in header ‘<vector>’; this is probably fixable by adding ‘#include <vector>’
+solution2.cpp:9:8: error: ‘vector’ was not declared in this scope
+solution2.cpp:9:8: note: ‘std::vector’ is defined in header ‘<vector>’; this is probably fixable by adding ‘#include <vector>’
+solution2.cpp:9:8: error: ‘vector’ was not declared in this scope
+solution2.cpp:9:8: note: ‘std::vector’ is defined in header ‘<vector>’; this is probably fixable by adding ‘#include <vector>’
+solution2.cpp:9:8: error: ‘vector’ was not declared in this scope
+solution2.cpp:9:8: note: ‘std::vector’ is defined in header ‘<vector>’; this is probably fixable by adding ‘#include <vector>’
+solution2.cpp:9:8: error: ‘vector’ was not declared in this scope
+solution2.cpp:9:8: note: ‘std::vector’ is defined in header ‘<vector>’; this is probably fixable by adding ‘#include <vector>’
+solution2.cpp:9:8: error: ‘vector’ was not declared in this scope
+solution2.cpp:9:8: note: ‘std::vector’ is defined in header ‘<vector>’; this is probably fixable by adding ‘#include <vector>’
+solution2.cpp:9:8: error: ‘vector’ was not declared in this scope
+solution2.cpp:9:8: note: ‘std::vector’ is defined in header ‘<vector>’; this is probably fixable by adding ‘#include <vector>’
+solution2.cpp:9:1: error: ‘vector’ does not name a type
+    9 | vector<vector<pair<int,long long>>> all_values;
+      | ^~~~~~
+solution2.cpp: In function ‘int main()’:
+solution2.cpp:86:5: error: ‘all_values’ was not declared in this scope
+   86 |     all_values = {};
+      |     ^~~~~~~~~~

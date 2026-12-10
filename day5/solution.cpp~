@@ -1,0 +1,155 @@
+#include <iostream>
+#include <string>
+#include <set>
+#include <vector>
+
+using namespace std;
+
+long long app(long long decimal, int a) {
+    if (decimal == 0 && a == 0) {
+        return decimal;
+    }
+    string str_decimal = to_string(decimal);
+    str_decimal += to_string(a).at(0);
+    return stoll(str_decimal);
+}
+
+long long mult_a(long long decimal, int a) {
+    return decimal * a;
+}
+
+long long div_a(long long decimal, int a) {
+    return decimal / a;
+}
+
+long long a_b(long long decimal, int a, int b) {
+    string str_decimal = to_string(decimal);
+    char char_a = to_string(a).at(0);
+    char char_b = to_string(b).at(0);
+    for (size_t i=0; i<str_decimal.size(); i++) {
+        if (str_decimal.at(i) == char_a) {
+            str_decimal.at(i) = char_b;
+        }
+    }
+    return stoll(str_decimal);
+}
+
+long long oct(long long decimal) {
+    long long quotient = decimal;
+    long long remainder;
+    string octal = "";
+    while (quotient != 0) {
+        remainder = quotient % 8;
+        quotient /= 8;
+        if (remainder != 0) {
+            octal = to_string(remainder) + octal;
+        }
+    }
+    if (octal == "") {
+      octal = "0";
+    }
+    return stoll(octal);
+}
+
+long long bksp(long long decimal) {
+    string str = to_string(decimal);
+    str.erase(str.size() - 1);
+    if (str == "") { str = "0"; }
+    return stoll(str);
+}
+
+set<long long> seen_values;
+
+long long punch_in(vector<int> buttons_pressed) {
+    long long total = 0;
+    for (size_t i=0; i<buttons_pressed.size(); i++) {
+        int button = buttons_pressed.at(i);
+	// cout << "Value: " << total << ", Opperation: ";
+        if (button == 0) {
+	  // cout << "press 3 ,";
+            total = app(total, 3);
+        } else if (button ==1) {
+	  // cout << "press 6 ,";
+            total = app(total, 6);
+        } else if (button ==2) {
+	  // cout << "mult 7 ,";
+            total = mult_a(total,7);
+        } else if (button ==3) {
+	  // cout << "mult 9 ,";
+            total = mult_a(total,9);
+        } else if (button ==4) {
+	  // cout << "div 3 ,";
+            total = div_a(total,3);
+        } else if (button ==5) {
+	  // cout << "replace 0 with 9 ,";
+            total = a_b(total,0,9);
+        } else if (button ==6) {
+	  // cout << "replace 1 with 9 ,";
+            total = a_b(total,1,9);
+        } else if (button ==7) {
+	  // cout << "oct, ";
+            total = oct(total);
+        } else if (button == 8) {
+	  // cout << "bksp, ";
+            total = bksp(total);
+        } else {
+	  // cout << "INVALID BUTTON" << endl;
+        }
+
+	// cout << " Result [" << total << "]" << endl;
+        seen_values.insert(total);
+    }
+    return total;
+}
+
+long long brute(vector<int> buttons_pressed, int loop_level) {
+    // base case
+    if (loop_level == 4) {
+      for(size_t i=0; i<buttons_pressed.size(); i++) {
+	cout << buttons_pressed.at(i) << ", ";
+      }
+      cout << punch_in(buttons_pressed) << endl;
+        return 0;
+    }
+    for (int i=0; i<9; i++) {
+        vector<int> copy = buttons_pressed;
+        copy.push_back(i);
+        brute(copy, loop_level + 1);
+    }
+    return 0;
+}
+
+int main() {
+  // cout << "start" << endl;
+    vector<int> v = {};
+    long long hi = brute(v,1); 
+    // cout << "end" << endl;
+    // cout << "seen values size: " << seen_values.size() << endl;
+    long long tottz = 0;
+    // cout << "xdxdxdxdxdxdxdxdxdxdxdxdxd" << endl;
+    for (auto num : seen_values) {
+      cout << "VAL: " << num << endl;
+      tottz += num;
+    }
+    cout << "total is: " << tottz << endl;
+    
+
+    /**
+    cout << endl;
+    cout << app(0,1) << endl;
+    cout << app(1,2) << endl;
+    cout << app(12,3) << endl;
+    vector<int> v = {1,1,1};
+    cout << punch_in(v) << endl;
+    cout << "==============" << endl;
+    cout << mult_a(123, 11) << " expec 1353" << endl;
+    cout << div_a(16,7) << " expec 2" << endl;
+    cout << div_a(118,7) << " expec 16" << endl;
+    cout << a_b(101,1,8) << " epec 808" << endl;
+    cout << oct(173) <<  " expec 255" << endl;
+    cout << oct(123) <<  " expec 173" << endl;
+    cout << bksp(26) <<  " expec 2" << endl;
+    cout << "==============" << endl;
+    return 0;
+    **/
+}

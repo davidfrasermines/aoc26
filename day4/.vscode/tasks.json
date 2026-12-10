@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build solution (Ubuntu Make)",
+      "type": "process",
+      "command": "${env:WINDIR}\\System32\\wsl.exe",
+      "args": [
+        "-d",
+        "Ubuntu",
+        "--exec",
+        "make"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}
