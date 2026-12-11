@@ -2,42 +2,54 @@
 #include "functions.h"
 
 // String Parsing
-TEST(ParsingSingleLine, TwoDigitCammaSeperated) {
+TEST(ParsingSingleLine, SingleDigit3vals) {
 	// Simple
-	string test_line = "1,2,3";
+	string test_line = "1-2,3";
 	test_line += '\n';
-	vector<int> extracted_ints = extractIntegersFromLine(test_line);
-	int num_ints = extracted_ints.size();
-	EXPECT_EQ(num_ints, 3);
-	EXPECT_EQ(extracted_ints.at(0), 1);
-	EXPECT_EQ(extracted_ints.at(1), 2);
-	EXPECT_EQ(extracted_ints.at(2), 3);
+	pair<int, unordered_set<int>> seen_ints = extractIntegersFromLine(test_line);
+	
+	EXPECT_EQ(seen_ints.second.size(), 2);
+	seen_ints.second.insert(2);
+	EXPECT_EQ(seen_ints.second.size(), 2);
+	seen_ints.second.insert(3);
+	EXPECT_EQ(seen_ints.second.size(), 2);
+	seen_ints.second.insert(1);
+	EXPECT_EQ(seen_ints.second.size(), 3);	
+
+	EXPECT_EQ(seen_ints.first, 1);
+
 }
 
-TEST(ParsingSingleLine, ThreeDigitCammaDashSeperated) {
-	// From example
+TEST(ParsingSingleLine, ThreeDigit4vals) {
+	//From example
 	string test_line = "55-7,666,2";
 	test_line += '\n';
-	vector<int> extracted_ints = extractIntegersFromLine(test_line);
-	int num_ints = extracted_ints.size();
-	EXPECT_EQ(num_ints, 4);
-	EXPECT_EQ(extracted_ints.at(0), 55);
-	EXPECT_EQ(extracted_ints.at(1), 7);
-	EXPECT_EQ(extracted_ints.at(2), 666);
-	EXPECT_EQ(extracted_ints.at(3), 2);
+	pair<int, unordered_set<int>> seen_ints = extractIntegersFromLine(test_line);
+	
+	EXPECT_EQ(seen_ints.second.size(), 3);
+	seen_ints.second.insert(7);
+	EXPECT_EQ(seen_ints.second.size(), 3);
+	seen_ints.second.insert(666);
+	EXPECT_EQ(seen_ints.second.size(), 3);
+	seen_ints.second.insert(2);
+	EXPECT_EQ(seen_ints.second.size(), 3);
+	seen_ints.second.insert(55);
+	EXPECT_EQ(seen_ints.second.size(), 4);
+	
+	EXPECT_EQ(seen_ints.first, 55);
 }
 
 TEST(ParsingManyLines, createMapFromLines) { //badNameButIDEK
-	// unordered_map<int, vector<int>> parse_ints_from_file(string filename)
-	string line1 = "1,2,3";
+	//unordered_map<int, vector<int>> parse_ints_from_file(string filename)
+	string line1 = "1-2,3";
 	line1 += '\n';
 	string line2 = "55-7,666,2";
 	line2 += '\n';
 	vector<string> lines;
 	lines.push_back(line1);
 	lines.push_back(line2);
-	unordered_map<int, vector<int>> mapFromLines = prase_lines_into_map(lines);
-	unordered_map<int, vector<int>> mapFromLinesExpected = {
+	unordered_map<int, unordered_set<int>> mapFromLines = prase_lines_into_map(lines);
+	unordered_map<int, unordered_set<int>> mapFromLinesExpected = {
 		{1, {2,3}},
 		{2, {1,55}},
 		{3, {1}},
@@ -52,5 +64,39 @@ TEST(ParsingManyLines, createMapFromLines) { //badNameButIDEK
 	EXPECT_EQ(mapFromLines.at(7), mapFromLinesExpected.at(7));
 	EXPECT_EQ(mapFromLines.at(666), mapFromLinesExpected.at(666));
 }
+
+TEST(ParsingManyLines, createMapFromFile) { //badNameButIDEK
+	//unordered_map<int, vector<int>> parse_ints_from_file(string filename)
+	vector<string> lines;
+	ifstream inFile("example.txt");
+	string line;
+	while(getline(inFile, line)) {
+		line += '\n';
+		lines.push_back(line);
+	}
+	unordered_map<int, unordered_set<int>> mapFromLines = prase_lines_into_map(lines);
+	unordered_map<int, unordered_set<int>> mapFromLinesExpected = {
+		{1, {4, 6, 3}},
+		{2, {5, 9}},
+		{3, {1, 8}},
+		{4, {1, 9}},
+		{5, {7, 6, 2}},
+		{6, {9, 8, 1, 5}},
+		{7, {8, 5}},
+		{8, {7, 6, 3}},
+		{9, {6, 2, 4}},
+	};
+	EXPECT_EQ(mapFromLines.at(1), mapFromLinesExpected.at(1));
+	EXPECT_EQ(mapFromLines.at(2), mapFromLinesExpected.at(2));
+	EXPECT_EQ(mapFromLines.at(3), mapFromLinesExpected.at(3));
+	EXPECT_EQ(mapFromLines.at(4), mapFromLinesExpected.at(4));
+	EXPECT_EQ(mapFromLines.at(5), mapFromLinesExpected.at(5));
+	EXPECT_EQ(mapFromLines.at(6), mapFromLinesExpected.at(6));
+	EXPECT_EQ(mapFromLines.at(7), mapFromLinesExpected.at(7));
+	// EXPECT_EQ(mapFromLines.at(8), mapFromLinesExpected.at(8));
+	// EXPECT_EQ(mapFromLines.at(9), mapFromLinesExpected.at(9));
+}
+
+
 
 
