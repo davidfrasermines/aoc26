@@ -17,3 +17,9 @@ using namespace std;
 pair<int, unordered_set<int>> extractIntegersFromLine(string line);
 
 unordered_map<int, unordered_set<int>> prase_lines_into_map(vector<string> lines);
+
+int find_starting_point(unordered_map<int, unordered_set<int>> lightsGrid);
+
+int next_starting_point(unordered_map<int, unordered_set<int>> lightsGrid, int startingPoint);
+
+unordered_set<int> get_outer_perimiter(unordered_map<int, unordered_set<int>> &lightsGrid, int startingPoint);

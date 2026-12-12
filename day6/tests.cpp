@@ -97,6 +97,77 @@ TEST(ParsingManyLines, createMapFromFile) { //badNameButIDEK
 	// EXPECT_EQ(mapFromLines.at(9), mapFromLinesExpected.at(9));
 }
 
+TEST(ReadMap, findStartingPoint) {
+	unordered_map<int, unordered_set<int>> lightGrid = {
+		{1, {4, 6, 3}},
+		{2, {5, 9}},
+		{3, {1, 8}},
+		{4, {1, 9}},
+		{5, {7, 6, 2}},
+		{6, {9, 8, 1, 5}},
+		{7, {8, 5}},
+		{8, {7, 6, 3}},
+		{9, {6, 2, 4}},
+	};
+
+	int startingID = find_starting_point(lightGrid);
+	
+	bool foundAnEdge = startingID == 2 || startingID == 3 || startingID == 4 || startingID == 7; // how awful
+	
+	EXPECT_EQ(foundAnEdge, true);
+	
+	lightGrid = {
+		{1, {4, 6, 3}},
+		{4, {1, 9}},
+		{5, {7, 6, 2}},
+		{6, {9, 8, 1, 5}},
+		{8, {7, 6, 3}},
+		{9, {6, 2, 4}},
+	};
+	
+	startingID = find_starting_point(lightGrid);
+	EXPECT_EQ(startingID, 4);
+}
 
 
+
+TEST(ReadMap, findNextStartingPoint) { // I'm going to pretend this function works for now
+	unordered_map<int, unordered_set<int>> lightGrid = {
+		{1, {4, 6, 3}},
+		{2, {5, 9}},
+		{3, {1, 8}},
+		{4, {1, 9}},
+		{5, {7, 6, 2}},
+		{6, {9, 8, 1, 5}},
+		{7, {8, 5}},
+		{8, {7, 6, 3}},
+		{9, {6, 2, 4}},
+	};
+
+	int nextStartingID = next_starting_point(lightGrid, 2);
+	EXPECT_EQ(nextStartingID, 6);
+	nextStartingID = next_starting_point(lightGrid, 3);
+	EXPECT_EQ(nextStartingID, 6);
+	nextStartingID = next_starting_point(lightGrid, 4);
+	EXPECT_EQ(nextStartingID, 6);
+	nextStartingID = next_starting_point(lightGrid, 7);
+	EXPECT_EQ(nextStartingID, 6);
+}
+
+TEST(ReadMap, getPerimeter) { // surely this will fail
+	unordered_map<int, unordered_set<int>> lightsGrid = {
+		{1, {4, 6, 3}},
+		{2, {5, 9}},
+		{3, {1, 8}},
+		{4, {1, 9}},
+		{5, {7, 6, 2}},
+		{6, {9, 8, 1, 5}},
+		{7, {8, 5}},
+		{8, {7, 6, 3}},
+		{9, {6, 2, 4}},
+	};
+	unordered_set<int> perimeter = get_outer_perimiter(lightsGrid, 2);
+	unordered_set<int> expectedPerimeter = {1,2,3,4,5,7,8,9};
+	EXPECT_EQ(perimeter, expectedPerimeter);
+}
 
