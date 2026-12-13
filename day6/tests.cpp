@@ -155,7 +155,8 @@ TEST(ReadMap, findNextStartingPoint) { // I'm going to pretend this function wor
 }
 
 TEST(ReadMap, getPerimeter) { // surely this will fail
-	unordered_map<int, unordered_set<int>> lightsGrid = {
+	unordered_map<int, unordered_set<int>> lightsGrid = { // can I make a bigger test case
+														// I probably should 
 		{1, {4, 6, 3}},
 		{2, {5, 9}},
 		{3, {1, 8}},
@@ -168,6 +169,60 @@ TEST(ReadMap, getPerimeter) { // surely this will fail
 	};
 	unordered_set<int> perimeter = get_outer_perimiter(lightsGrid, 2);
 	unordered_set<int> expectedPerimeter = {1,2,3,4,5,7,8,9};
+	EXPECT_EQ(perimeter, expectedPerimeter);
+	
+	lightsGrid = {
+		{1, {6 ,2 }},
+		{2, {7 ,1 ,3 }},
+		{3, {8 ,2 ,4 }},
+		{4, {9 ,3 ,5 }},
+		{5, {10 ,4 }},
+		{6, {1 ,11 ,7 }},
+		{7, {2 ,12 ,6 ,8 }},
+		{8, {3 ,13 ,7 ,9 }},
+		{9, {4 ,14 ,8 ,10 }},
+		{10, {5 ,15 ,9 }},
+		{11, {6 ,16 ,12 }},
+		{12, {7 ,17 ,11 ,13 }},
+		{13, {8 ,18 ,12 ,14 }},
+		{14, {9 ,19 ,13 ,15 }},
+		{15, {10 ,20 ,14 }},
+		{16, {11 ,21 ,17 }},
+		{17, {12 ,22 ,16 ,18 }},
+		{18, {13 ,23 ,17 ,19 }},
+		{19, {14 ,24 ,18 ,20 }},
+		{20, {15 ,25 ,19 }},
+		{21, {16 ,22 }},
+		{22, {17 ,21 ,23 }},
+		{23, {18 ,22 ,24 }},
+		{24, {19 ,23 ,25 }},
+		{25, {20 ,24 }},
+	};
+	expectedPerimeter = {1,2,3,4,5,6,10,11,15,16,20,21,22,23,24,25};
+	perimeter = get_outer_perimiter(lightsGrid, 1);
+	EXPECT_EQ(perimeter, expectedPerimeter);
+}
+
+// what is happening again?
+// this test should fail BUT throw no warnings
+TEST(ModifyMap, removePerimiter) {
+	unordered_map<int, unordered_set<int>> lightsGrid = {
+		{1, {4, 6, 3}},
+		{2, {5, 9}},
+		{3, {1, 8}},
+		{4, {1, 9}},
+		{5, {7, 6, 2}},
+		{6, {9, 8, 1, 5}},
+		{7, {8, 5}},
+		{8, {7, 6, 3}},
+		{9, {6, 2, 4}},
+	};
+	unordered_set<int> perimeter = {1,2,3,4,5,7,8,9};
+	int startingPoint = 2;
+	unordered_set<int> expectedPerimeter = {
+		{6, 9, 8, 1, 5}
+	};
+	remove_outer_perimiter(lightsGrid, perimeter, startingPoint);
 	EXPECT_EQ(perimeter, expectedPerimeter);
 }
 

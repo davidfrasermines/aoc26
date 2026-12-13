@@ -96,7 +96,7 @@ int next_starting_point(unordered_map<int, unordered_set<int>> lightsGrid, int s
 
 // is this the hardest part, surely
 // unordered_set is such a bad data structure for this part
-unordered_set<int> get_outer_perimiter(unordered_map<int, unordered_set<int>> &lightsGrid, int startingPoint) {
+unordered_set<int> get_outer_perimiter(unordered_map<int, unordered_set<int>> lightsGrid, int startingPoint) {
 	unordered_set<int> perimiter;
 	int currentID = startingPoint;
 	int previousID = startingPoint;
@@ -117,10 +117,14 @@ unordered_set<int> get_outer_perimiter(unordered_map<int, unordered_set<int>> &l
 		break;
 	}
 	
-	// this will do something else now
+	// comments reflect a struggle with inner for loop not stopping when expected and changing the set we are itterating over mid loop
+	// makes it look like lights.at(currentID) is mysteriously not changing
 	while (currentID != startingPoint) {
-		connections = lightsGrid.at(currentID);
-		for(int id : connections) {
+		// connections = lightsGrid.at(currentID); // what in the sam hell
+												// this value isn't updating BUT how is that possible
+												// I type lightsGrid.at(currentID) in debugger, it say the correct value
+												// yet something else is stored in connections (what it previously was before re-assignment)
+		for(int id : lightsGrid.at(currentID)) { // idk man
 			if (id == previousID) {
 				continue;
 			}
@@ -130,6 +134,7 @@ unordered_set<int> get_outer_perimiter(unordered_map<int, unordered_set<int>> &l
 				perimiter.insert(currentID);
 				previousID = currentID;
 				currentID = id;
+				break; // THIS, oh god that was weird ... remove this line for FUN Bug :)
 			}
 		}
 	}
@@ -139,6 +144,20 @@ unordered_set<int> get_outer_perimiter(unordered_map<int, unordered_set<int>> &l
 }
 
 // then remove outer perimiter
+unordered_set<int> remove_outer_perimiter(unordered_map<int, unordered_set<int>> &lightsGrid, unordered_set<int> perimiter, int startingPoint) {
+	// get first item in perimiter
+	// check its connections for visited values
+	// on HIT, remove the connection
+	// maybe we can return a list of items we removed for the test
+	
+	// handle unused variable warnings for sanity:
+	if (lightsGrid.at(1).size() == 0) { cout << "who cares" << endl; }
+	if (perimiter.size() == 0) { cout << "who cares" << endl; }
+	if (startingPoint == -1) { cout << "who cares" << endl; }
+	//make the test fail first, then implement
+	unordered_set<int> failure = {};
+	return failure;
+}
 
 // REMOVE OUTER perimiter
 // maintain set of visited lights for unit testing
