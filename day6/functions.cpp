@@ -155,8 +155,50 @@ void remove_outer_perimeter(unordered_map<int, unordered_set<int>> &lightsGrid, 
 	}
 }
 
-// What to do What to do
+// PART TWO SOLUTION
 
-// Probably want some recursive function that follows the connections of the Known coordinates ... ahh but direction
-// What are the types of the given points
-// 
+// function assign coords along perimeter 
+// vars:
+// @perimeter - set of integers (lightID)
+// @lightsGrid - map integers (lightID) to their connections (set of lightIDs)
+// @coords [by reference] - map of integers (lightID) to their coordinates on the grid (pair of <int x,int y>)
+// return void
+
+// function determine constant shift (delta x, delta y) with respect to point 1
+// vars: 
+// @point1_expected - pair of integers (expected x, expected y)
+// @point1_actual - pair of integers (actual x, actual y)
+// return delta of point1_expected and point1_actual (expected x - actual x, expected y - actual y) e.g (1, 3) (5, -1) -> (4, -4)
+
+// function apply constant shift (delta x, delta y) to every point in the grid
+// vars:
+// @delta - pair of integers (delta x, delta y)
+// @coords [by reference] - map of integers (lightID) to their coordinates on the grid (pair of <int x,int y>)
+// return void
+
+// function determine if we need to apply either an x or y axis reflection on the grid by comparing actual point_1 with expected point_2 & point_3
+// vars:
+// @point1 -  pair of integers (x, y)
+// @point(2 or 3)_actual -  pair of integers (x actual, y actual)
+// @point(2 or 3)_expected - pair of integers (x expected, y expected)
+// calculate:
+// @point1 -> @point(2 or 3)_actual delta
+// @point1 -> @point(2 or 3)_expected delta
+// if delta_actual.x = -1 * delta_expected.x (we need to transform our grid accross the y axis)
+// if delta_actual.y = -1 * delta_expected.x (we need to transform our grid accross the y axis)
+// return pair <bool transform x, bool transfrom y>
+
+// function apply grid transformation
+// vars:
+// @coords [by reference] - map of integers (lightID) to their coordinates on the grid (pair of <int x,int y>)
+// @transformation - pair <bool transform x, bool transfrom y>
+// calculate:
+// if transform x : swap the sign ( *-1 ) of every point in the darn grid
+// if transform y : swap the sign ( *-1 ) of every point in the darn grid
+// return void
+
+// function get coords
+// vars:
+// @coords - map of integers (lightID) to their coordinates on the grid (pair of <int x,int y>)
+// @lightID - integer representing lights key in the map
+// return - pair<int x, int y>
