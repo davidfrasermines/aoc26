@@ -24,4 +24,4 @@ int next_starting_point(unordered_map<int, unordered_set<int>> lightsGrid, int s
 
 unordered_set<int> get_outer_perimiter(unordered_map<int, unordered_set<int>> lightsGrid, int startingPoint);
 
-unordered_set<int> remove_outer_perimiter(unordered_map<int, unordered_set<int>> &lightsGrid, unordered_set<int> perimiter, int startingPoint);
+void remove_outer_perimeter(unordered_map<int, unordered_set<int>> &lightsGrid, unordered_set<int> perimeter);

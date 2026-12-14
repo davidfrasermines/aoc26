@@ -15,7 +15,6 @@ TEST(ParsingSingleLine, SingleDigit3vals) {
 	EXPECT_EQ(seen_ints.second.size(), 2);
 	seen_ints.second.insert(1);
 	EXPECT_EQ(seen_ints.second.size(), 3);	
-
 	EXPECT_EQ(seen_ints.first, 1);
 
 }
@@ -35,7 +34,6 @@ TEST(ParsingSingleLine, ThreeDigit4vals) {
 	EXPECT_EQ(seen_ints.second.size(), 3);
 	seen_ints.second.insert(55);
 	EXPECT_EQ(seen_ints.second.size(), 4);
-	
 	EXPECT_EQ(seen_ints.first, 55);
 }
 
@@ -127,6 +125,12 @@ TEST(ReadMap, findStartingPoint) {
 	
 	startingID = find_starting_point(lightGrid);
 	EXPECT_EQ(startingID, 4);
+
+	lightGrid = {
+		{6, {}},
+	};
+	startingID = find_starting_point(lightGrid);
+	EXPECT_EQ(startingID, 6);
 }
 
 
@@ -152,6 +156,13 @@ TEST(ReadMap, findNextStartingPoint) { // I'm going to pretend this function wor
 	EXPECT_EQ(nextStartingID, 6);
 	nextStartingID = next_starting_point(lightGrid, 7);
 	EXPECT_EQ(nextStartingID, 6);
+
+	lightGrid = {
+		{6, {}},
+	};
+	nextStartingID = next_starting_point(lightGrid, 6);
+	EXPECT_EQ(nextStartingID, -1);
+
 }
 
 TEST(ReadMap, getPerimeter) { // surely this will fail
@@ -218,11 +229,55 @@ TEST(ModifyMap, removePerimiter) {
 		{9, {6, 2, 4}},
 	};
 	unordered_set<int> perimeter = {1,2,3,4,5,7,8,9};
-	int startingPoint = 2;
-	unordered_set<int> expectedPerimeter = {
-		{6, 9, 8, 1, 5}
+	unordered_map<int, unordered_set<int>> expectedLightsGrid = {
+		{6, {}},
 	};
-	remove_outer_perimiter(lightsGrid, perimeter, startingPoint);
-	EXPECT_EQ(perimeter, expectedPerimeter);
+	// hold on shouldnt it be {6, {}}
+	remove_outer_perimeter(lightsGrid, perimeter);
+	EXPECT_EQ(lightsGrid, expectedLightsGrid);
+	
+		lightsGrid = {
+		{1, {6 ,2 }},
+		{2, {7 ,1 ,3 }},
+		{3, {8 ,2 ,4 }},
+		{4, {9 ,3 ,5 }},
+		{5, {10 ,4 }},
+		{6, {1 ,11 ,7 }},
+		{7, {2 ,12 ,6 ,8 }},
+		{8, {3 ,13 ,7 ,9 }},
+		{9, {4 ,14 ,8 ,10 }},
+		{10, {5 ,15 ,9 }},
+		{11, {6 ,16 ,12 }},
+		{12, {7 ,17 ,11 ,13 }},
+		{13, {8 ,18 ,12 ,14 }},
+		{14, {9 ,19 ,13 ,15 }},
+		{15, {10 ,20 ,14 }},
+		{16, {11 ,21 ,17 }},
+		{17, {12 ,22 ,16 ,18 }},
+		{18, {13 ,23 ,17 ,19 }},
+		{19, {14 ,24 ,18 ,20 }},
+		{20, {15 ,25 ,19 }},
+		{21, {16 ,22 }},
+		{22, {17 ,21 ,23 }},
+		{23, {18 ,22 ,24 }},
+		{24, {19 ,23 ,25 }},
+		{25, {20 ,24 }},
+	};
+	expectedLightsGrid = { // 1-6 10,11 15,16 20-25 // something messed up but anyway
+		{7, {12 ,8 }}, // c
+		{8, {13 ,7 ,9 }},
+		{9, {14 ,8}},//c
+		{12, {7 ,17,13 }},
+		{13, {8 ,18 ,12 ,14 }},
+		{14, {9 ,19 ,13 }},
+		{17, {12 ,18 }}, //c
+		{18, {13 ,17 ,19 }},
+		{19, {14,18}}, // c
+	};
+	perimeter = {1,2,3,4,5,6,10,11,15,16,20,21,22,23,24,25};
+	remove_outer_perimeter(lightsGrid, perimeter);
+	EXPECT_EQ(lightsGrid, expectedLightsGrid);
+	
 }
 
+// I had an error like this before but i forget what to do
