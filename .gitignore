@@ -6,4 +6,5 @@ scratch.cpp
 a.out
 errorlog
 example*
-
+.vscode
+.vscode/*
