@@ -5,7 +5,7 @@
 #include <optional>
 #include <unordered_map>
 #include <unordered_set>
-
+#include <bits/stdc++.h> // is this real
 const int EDGE = 2;
 const int CORNER = 3;
 const int ORIGIN = 4;
@@ -100,21 +100,34 @@ int next_starting_point(unordered_map<int, unordered_set<int>> lightsGrid, int s
 	}
 }
 
-unordered_set<int> get_outer_perimiter(unordered_map<int, unordered_set<int>> lightsGrid, int startingPoint) {
-	unordered_set<int> perimiter;
+//helper
+bool vec_find_int(vector<int> v, int i) {
+	auto it = find(v.begin(), v.end(), i);
+	return it == v.end();
+}
+
+pair<unordered_set<int>,vector<int>> get_outer_perimiter(unordered_map<int, unordered_set<int>> lightsGrid, int startingPoint) {
+	unordered_set<int> perimeter;
 	int currentID = startingPoint;
 	int previousID = startingPoint;
 	unordered_set<int> connections = lightsGrid.at(startingPoint);
+	vector<int> perimeterInOrder;
 	
 	if (connections.size() == 0) {
 		return {}; // can i do this?
 	} else {
-		perimiter.insert(currentID);
+		perimeter.insert(currentID);
+		if (vec_find_int(perimeterInOrder, currentID)) {
+			perimeterInOrder.push_back(currentID);
+		}
 	}
 	for (int oneOverId : connections) {
 		unordered_set<int> oneOver = lightsGrid.at(oneOverId);
 		currentID = oneOverId;
-		perimiter.insert(currentID);
+		perimeter.insert(currentID);
+		if (vec_find_int(perimeterInOrder, currentID)) {
+			perimeterInOrder.push_back(currentID);
+		}
 		break;
 	}
 	while (currentID != startingPoint) {
@@ -125,14 +138,18 @@ unordered_set<int> get_outer_perimiter(unordered_map<int, unordered_set<int>> li
 			else if (lightsGrid.at(id).size() == 4) {
 				continue;
 			} else {
-				perimiter.insert(currentID);
+				perimeter.insert(currentID);
+				if (vec_find_int(perimeterInOrder, currentID)) {
+					perimeterInOrder.push_back(currentID);
+				}
 				previousID = currentID;
 				currentID = id;
 				break;
 			}
 		}
 	}
-	return perimiter;
+	pair<unordered_set<int>,vector<int>> perimeters = {perimeter, perimeterInOrder};
+	return perimeters;
 }
 
 void remove_outer_perimeter(unordered_map<int, unordered_set<int>> &lightsGrid, unordered_set<int> perimeter) {
@@ -157,12 +174,56 @@ void remove_outer_perimeter(unordered_map<int, unordered_set<int>> &lightsGrid, 
 
 // PART TWO SOLUTION
 
+//helper function
+pair<int, int> change_direction(pair<int, int> currentDirection) {
+	pair<int, int> right = {1, 0};
+	pair<int, int> down = {0, 1};
+	pair<int, int> left = {-1, 0};
+	pair<int, int> up = {0, -1};
+	if (currentDirection == right) {
+		return down;
+	}
+	else if (currentDirection == down) {
+		return left;
+	}
+	else if (currentDirection == left) {
+			return up;
+	} else {
+		cerr << "switch statement found no cases in change_direction" << endl;
+		return {-666,-666};
+	}
+}
+
 // function assign coords along perimeter 
 // vars:
 // @perimeter - set of integers (lightID)
 // @lightsGrid - map integers (lightID) to their connections (set of lightIDs)
 // @coords [by reference] - map of integers (lightID) to their coordinates on the grid (pair of <int x,int y>)
 // return void
+
+void assign_coords_along_perimeter(vector<int> perimeter, unordered_map<int, unordered_set<int>> lightsGrid, unordered_map<int, pair<int, int>> &coords) {
+	// lets just see if it builds
+	//perimeter = {};
+	//lightsGrid = {};
+	//coords = {};
+	pair<int, int> direction = {1,0};
+	pair<int, int> currentPosition = {0,0};
+	for (size_t i=0; i<perimeter.size(); i++) {
+		int currentLightID = perimeter.at(i);
+		int lightType = lightsGrid.at(currentLightID).size();
+		if (i == 0) {
+			coords[currentLightID] = {0, 0};
+			continue;
+		} else {
+			currentPosition.first += direction.first;
+			currentPosition.second += direction.second;
+			coords[currentLightID] = currentPosition;
+		}
+		if (lightType == EDGE) {
+			direction = change_direction(direction);
+		}
+	}
+}
 
 // function determine constant shift (delta x, delta y) with respect to point 1
 // vars: 

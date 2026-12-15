@@ -19,7 +19,7 @@ int solve_part_one() {
 	
 	// we want to remove outer perimiter untill find_next_starting_point returns -1
 	while(nextStartingPoint != -1) {
-		unordered_set<int> perimeter = get_outer_perimiter(lightsGrid, startingPoint);
+		unordered_set<int> perimeter = get_outer_perimiter(lightsGrid, startingPoint).first;
 		remove_outer_perimeter(lightsGrid, perimeter);
 		startingPoint = find_starting_point(lightsGrid);
 		nextStartingPoint = next_starting_point(lightsGrid, startingPoint);

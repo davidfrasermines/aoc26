@@ -1,9 +1,7 @@
 #include <gtest/gtest.h>
 #include "functions.h"
 
-// String Parsing
 TEST(ParsingSingleLine, SingleDigit3vals) {
-	// Simple
 	string test_line = "1-2,3";
 	test_line += '\n';
 	pair<int, unordered_set<int>> seen_ints = extractIntegersFromLine(test_line);
@@ -16,11 +14,9 @@ TEST(ParsingSingleLine, SingleDigit3vals) {
 	seen_ints.second.insert(1);
 	EXPECT_EQ(seen_ints.second.size(), 3);	
 	EXPECT_EQ(seen_ints.first, 1);
-
 }
 
 TEST(ParsingSingleLine, ThreeDigit4vals) {
-	//From example
 	string test_line = "55-7,666,2";
 	test_line += '\n';
 	pair<int, unordered_set<int>> seen_ints = extractIntegersFromLine(test_line);
@@ -37,8 +33,7 @@ TEST(ParsingSingleLine, ThreeDigit4vals) {
 	EXPECT_EQ(seen_ints.first, 55);
 }
 
-TEST(ParsingManyLines, createMapFromLines) { //badNameButIDEK
-	//unordered_map<int, vector<int>> parse_ints_from_file(string filename)
+TEST(ParsingManyLines, createMapFromLines) {
 	string line1 = "1-2,3";
 	line1 += '\n';
 	string line2 = "55-7,666,2";
@@ -55,6 +50,7 @@ TEST(ParsingManyLines, createMapFromLines) { //badNameButIDEK
 		{7, {55}},
 		{666, {55}},
 	};
+
 	EXPECT_EQ(mapFromLines.at(1), mapFromLinesExpected.at(1));
 	EXPECT_EQ(mapFromLines.at(2), mapFromLinesExpected.at(2));
 	EXPECT_EQ(mapFromLines.at(3), mapFromLinesExpected.at(3));
@@ -63,8 +59,7 @@ TEST(ParsingManyLines, createMapFromLines) { //badNameButIDEK
 	EXPECT_EQ(mapFromLines.at(666), mapFromLinesExpected.at(666));
 }
 
-TEST(ParsingManyLines, createMapFromFile) { //badNameButIDEK
-	//unordered_map<int, vector<int>> parse_ints_from_file(string filename)
+TEST(ParsingManyLines, createMapFromFile) {
 	vector<string> lines;
 	ifstream inFile("example.txt");
 	string line;
@@ -84,6 +79,7 @@ TEST(ParsingManyLines, createMapFromFile) { //badNameButIDEK
 		{8, {7, 6, 3}},
 		{9, {6, 2, 4}},
 	};
+
 	EXPECT_EQ(mapFromLines.at(1), mapFromLinesExpected.at(1));
 	EXPECT_EQ(mapFromLines.at(2), mapFromLinesExpected.at(2));
 	EXPECT_EQ(mapFromLines.at(3), mapFromLinesExpected.at(3));
@@ -91,8 +87,6 @@ TEST(ParsingManyLines, createMapFromFile) { //badNameButIDEK
 	EXPECT_EQ(mapFromLines.at(5), mapFromLinesExpected.at(5));
 	EXPECT_EQ(mapFromLines.at(6), mapFromLinesExpected.at(6));
 	EXPECT_EQ(mapFromLines.at(7), mapFromLinesExpected.at(7));
-	// EXPECT_EQ(mapFromLines.at(8), mapFromLinesExpected.at(8));
-	// EXPECT_EQ(mapFromLines.at(9), mapFromLinesExpected.at(9));
 }
 
 TEST(ReadMap, findStartingPoint) {
@@ -107,9 +101,7 @@ TEST(ReadMap, findStartingPoint) {
 		{8, {7, 6, 3}},
 		{9, {6, 2, 4}},
 	};
-
 	int startingID = find_starting_point(lightGrid);
-	
 	bool foundAnEdge = startingID == 2 || startingID == 3 || startingID == 4 || startingID == 7; // how awful
 	
 	EXPECT_EQ(foundAnEdge, true);
@@ -122,14 +114,15 @@ TEST(ReadMap, findStartingPoint) {
 		{8, {7, 6, 3}},
 		{9, {6, 2, 4}},
 	};
-	
 	startingID = find_starting_point(lightGrid);
+	
 	EXPECT_EQ(startingID, 4);
 
 	lightGrid = {
 		{6, {}},
 	};
 	startingID = find_starting_point(lightGrid);
+
 	EXPECT_EQ(startingID, 6);
 }
 
@@ -165,9 +158,8 @@ TEST(ReadMap, findNextStartingPoint) { // I'm going to pretend this function wor
 
 }
 
-TEST(ReadMap, getPerimeter) { // surely this will fail
-	unordered_map<int, unordered_set<int>> lightsGrid = { // can I make a bigger test case
-														// I probably should 
+TEST(ReadMap, getPerimeter) {
+	unordered_map<int, unordered_set<int>> lightsGrid = {
 		{1, {4, 6, 3}},
 		{2, {5, 9}},
 		{3, {1, 8}},
@@ -178,8 +170,9 @@ TEST(ReadMap, getPerimeter) { // surely this will fail
 		{8, {7, 6, 3}},
 		{9, {6, 2, 4}},
 	};
-	unordered_set<int> perimeter = get_outer_perimiter(lightsGrid, 2);
+	unordered_set<int> perimeter = get_outer_perimiter(lightsGrid, 2).first;
 	unordered_set<int> expectedPerimeter = {1,2,3,4,5,7,8,9};
+
 	EXPECT_EQ(perimeter, expectedPerimeter);
 	
 	lightsGrid = {
@@ -210,12 +203,11 @@ TEST(ReadMap, getPerimeter) { // surely this will fail
 		{25, {20 ,24 }},
 	};
 	expectedPerimeter = {1,2,3,4,5,6,10,11,15,16,20,21,22,23,24,25};
-	perimeter = get_outer_perimiter(lightsGrid, 1);
+	perimeter = get_outer_perimiter(lightsGrid, 1).first;
+
 	EXPECT_EQ(perimeter, expectedPerimeter);
 }
 
-// what is happening again?
-// this test should fail BUT throw no warnings
 TEST(ModifyMap, removePerimiter) {
 	unordered_map<int, unordered_set<int>> lightsGrid = {
 		{1, {4, 6, 3}},
@@ -232,7 +224,7 @@ TEST(ModifyMap, removePerimiter) {
 	unordered_map<int, unordered_set<int>> expectedLightsGrid = {
 		{6, {}},
 	};
-	// hold on shouldnt it be {6, {}}
+
 	remove_outer_perimeter(lightsGrid, perimeter);
 	EXPECT_EQ(lightsGrid, expectedLightsGrid);
 	
@@ -275,9 +267,56 @@ TEST(ModifyMap, removePerimiter) {
 		{19, {14,18}}, // c
 	};
 	perimeter = {1,2,3,4,5,6,10,11,15,16,20,21,22,23,24,25};
+
 	remove_outer_perimeter(lightsGrid, perimeter);
 	EXPECT_EQ(lightsGrid, expectedLightsGrid);
 	
 }
 
-// I had an error like this before but i forget what to do
+// void assign_coords_along_perimeter(unordered_set<int> perimeter, unordered_map<int, unordered_set<int>> lightsGrid, unordered_map<int, pair<int, int>> &coords)
+
+// welp we end there i guess
+TEST(AssignCoords, alongPerimeter) {
+	unordered_map<int, unordered_set<int>> lightsGrid = {
+		{1, {4, 6, 3}},
+		{2, {5, 9}},
+		{3, {1, 8}},
+		{4, {1, 9}},
+		{5, {7, 6, 2}},
+		{6, {9, 8, 1, 5}},
+		{7, {8, 5}},
+		{8, {7, 6, 3}},
+		{9, {6, 2, 4}},
+	};
+	unordered_map<int, pair<int,int>> coords = {};
+	unordered_map<int, pair<int,int>> expected_coords;
+	int startingPoint = 2;
+	vector<int> perimeter = get_outer_perimiter(lightsGrid, 2).second;
+	if (perimeter.at(1) == 5) {
+		expected_coords = {
+			{2, {0,0}},
+			{5, {1,0}},
+			{7, {2,0}}, 
+			{8, {2,1}},
+			{3, {2,2}},
+			{1, {1,2}},
+			{4, {0,2}},
+			{9, {0,1}},
+		};
+	} else {
+		expected_coords = {
+			{2, {0,0}},
+			{9, {1,0}},
+			{4, {2,0}}, 
+			{1, {2,1}},
+			{3, {2,2}},
+			{8, {1,2}},
+			{7, {0,2}},
+			{5, {0,1}},
+		};
+	}
+	assign_coords_along_perimeter(perimeter, lightsGrid, coords);
+	EXPECT_EQ(coords.size(), 8);
+	EXPECT_EQ(coords, expected_coords);
+
+}
