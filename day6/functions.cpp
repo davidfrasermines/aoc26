@@ -6,6 +6,8 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <bits/stdc++.h> // is this real
+#include <cmath>
+
 const int EDGE = 2;
 const int CORNER = 3;
 const int ORIGIN = 4;
@@ -230,17 +232,29 @@ void assign_coords_along_perimeter(vector<int> perimeter, unordered_map<int, uno
 // @point1_expected - pair of integers (expected x, expected y)
 // @point1_actual - pair of integers (actual x, actual y)
 // return delta of point1_expected and point1_actual (expected x - actual x, expected y - actual y) e.g (1, 3) (5, -1) -> (4, -4)
+pair<int, int> getGridShift(pair<int, int> a, pair<int, int> b) {
+	int deltaX = b.first - a.first;
+	int deltaY = b.second - a.second;
+	pair<int, int> delta = {deltaX, deltaY};
+	return delta;
+}
 
 // function apply constant shift (delta x, delta y) to every point in the grid
 // vars:
 // @delta - pair of integers (delta x, delta y)
 // @coords [by reference] - map of integers (lightID) to their coordinates on the grid (pair of <int x,int y>)
 // return void
+void applyConstantShift(pair<int, int> shift, unordered_map<int, pair<int, int>> &coords) {
+	for (auto vertex : coords) {
+		coords.at(vertex.first).first += shift.first;
+		coords.at(vertex.first).second += shift.second;
+	}
+}
 
 // function determine if we need to apply either an x or y axis reflection on the grid by comparing actual point_1 with expected point_2 & point_3
 // vars:
 // @point1 -  pair of integers (x, y)
-// @point(2 or 3)_actual -  pair of integers (x actual, y actual)
+// @point(2 or 3)_actual -  pair of integers (x actual, y actual) --> not point1 because we've forced it correct by this point
 // @point(2 or 3)_expected - pair of integers (x expected, y expected)
 // calculate:
 // @point1 -> @point(2 or 3)_actual delta
@@ -248,6 +262,12 @@ void assign_coords_along_perimeter(vector<int> perimeter, unordered_map<int, uno
 // if delta_actual.x = -1 * delta_expected.x (we need to transform our grid accross the y axis)
 // if delta_actual.y = -1 * delta_expected.x (we need to transform our grid accross the y axis)
 // return pair <bool transform x, bool transfrom y>
+pair<bool, bool> determineTransform(pair<int, int> actualPointB, pair<int, int> expectedPointB) {
+	pair<bool, bool> shouldTransform = {false, false};
+	actualPointB = {0, 0};
+	expectedPointB = {0, 0};
+	return shouldTransform;
+}
 
 // function apply grid transformation
 // vars:

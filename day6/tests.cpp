@@ -290,7 +290,6 @@ TEST(AssignCoords, alongPerimeter) {
 	};
 	unordered_map<int, pair<int,int>> coords = {};
 	unordered_map<int, pair<int,int>> expected_coords;
-	int startingPoint = 2;
 	vector<int> perimeter = get_outer_perimiter(lightsGrid, 2).second;
 	if (perimeter.at(1) == 5) {
 		expected_coords = {
@@ -319,4 +318,113 @@ TEST(AssignCoords, alongPerimeter) {
 	EXPECT_EQ(coords.size(), 8);
 	EXPECT_EQ(coords, expected_coords);
 
+}
+
+TEST(GraphTransformation, DetermineShift) {
+	pair<int, int> point_a = {5, 3};
+	pair<int, int> point_b = {1, -1};
+	pair<int, int> delta;
+	pair<int, int> deltaExpected = {-4, -4};
+	delta = getGridShift(point_a,  point_b);
+	EXPECT_EQ(delta, deltaExpected);
+}
+
+TEST(GraphTransformation, applyConstantShift) {
+	pair<int, int> shift = {5, -3};
+	unordered_map<int, pair<int, int>> coords = {
+		{1, {0, 0}},
+		{2, {1, 0}},
+		{3, {1, 1}},
+		{4, {0, 1}},
+	};
+	unordered_map<int, pair<int, int>> expectedCoords = {
+		{1, {5, -3}},
+		{2, {6, -3}},
+		{3, {6, -2}},
+		{4, {5, -2}},
+	};
+	applyConstantShift(shift, coords);
+	EXPECT_EQ(coords, expectedCoords);
+	coords = {
+		{1, {0, 0}},
+		{2, {1, 0}},
+		{3, {2, 0}},
+		{4, {0, 1}},
+		{5, {1, 1}},
+		{6, {2, 1}},
+		{7, {0, 2}},
+		{8, {1, 2}},
+		{9, {2, 2}},
+	};
+	expectedCoords = {
+		{1, {5, -3}},
+		{2, {6, -3}},
+		{3, {7, -3}},
+		{4, {5, -2}},
+		{5, {6, -2}},
+		{6, {7, -2}},
+		{7, {5, -1}},
+		{8, {6, -1}},
+		{9, {7, -1}},
+	};
+	applyConstantShift(shift, coords);
+	EXPECT_EQ(coords, expectedCoords);
+}
+
+TEST(GraphTransformation, determineShouldTransform) { // this test depends on a lot of other functions
+						      // but i'm rolling with it for this small project
+						      // I think this is bad form though
+	vector<string> lines;
+	ifstream inFile("example.txt");
+	string line;
+
+	while(getline(inFile, line)) {
+		line += '\n';
+		lines.push_back(line);
+	}
+
+	unordered_map<int, unordered_set<int>> lightsGrid = prase_lines_into_map(lines);
+	int startingPoint = find_starting_point(lightsGrid);
+	int nextStartingPoint = next_starting_point(lightsGrid, startingPoint);
+	unordered_map<int, pair<int, int>> coords;
+
+	
+	while(nextStartingPoint != -1) {
+		vector<int> perimeter = get_outer_perimiter(lightsGrid, startingPoint).second; // ordered perimeter
+		unordered_set<int> setPerimeter = get_outer_perimiter(lightsGrid, startingPoint).first; // ordered perimeter
+		assign_coords_along_perimeter(perimeter, lightsGrid, coords);
+		remove_outer_perimeter(lightsGrid, setPerimeter);
+		startingPoint = find_starting_point(lightsGrid);
+		nextStartingPoint = next_starting_point(lightsGrid, startingPoint);
+	}
+	// in theory we have all the LIGHTS mapped to COORDINATES for the EXAMPLE from AOC
+	// lets NOW TEST with their GIVEN point 1 point 2 & point 3 a little
+	// but first
+	// In the above example, if you were to instead place the light with ID 1 at 11,20, place the light with ID 2 at 10,22, and place the light with ID 3 at 12,20,
+
+	pair<int, int> expected_p1 = {11,20};
+	pair<int, int> expected_p2 = {10,22};
+	pair<int, int> expected_p3 = {12,20};
+	pair<int, int> p1 = coords.at(1);
+	pair<int, int> p2 = coords.at(2);
+	pair<int, int> p3 = coords.at(3);
+	pair<int, int> shift;
+
+	shift = getGridShift(p1, expected_p1);
+	applyConstantShift(shift, coords);
+	for (auto v : coords) {
+		cout << "look at this: ----->";
+		cout << v.first << ", " << "(" << v.second.first << "), (" << v.second.second << ")" << endl;
+	}
+	EXPECT_EQ(expected_p1, coords.at(1)); // I acknowledge this should be in the previous test
+	
+	bool expectedValues = true;
+	EXPECT_EQ(abs(expected_p2.first), abs(p2.first));
+	EXPECT_EQ(abs(expected_p2.second), abs(p2.second));
+	EXPECT_EQ(abs(expected_p3.first), abs(p3.first));
+	EXPECT_EQ(abs(expected_p3.second), abs(p3.second)); //  I acknowledge this should be in the previous test
+
+	//pair<bool, bool> shouldTransform;
+	//shouldTransform = determineTransform(actualPointB, expectedPointB);
+	//EXPECT_EQ(1,1);
 }
