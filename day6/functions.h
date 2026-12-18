@@ -3,37 +3,39 @@
 #include <iostream>
 #include <utility>
 #include <fstream>
-#include <optional>
 #include <unordered_map>
 #include <unordered_set>
-
-// read_lights(&vector<)
-const int EDGE = 2;
-const int CORNER = 3;
-const int ORIGIN = 4;
+#include <bits/stdc++.h>
+#include <cmath>
 
 using namespace std;
 
-pair<int, int> changeDirection(pair<int, int> currentDirection);
+const int CORNER = 2;
+const int EDGE = 3;
+const int INTERNAL = 4;
 
-pair<int, unordered_set<int>> extractIntegersFromLine(string line);
+struct Corner {
+	int id;
+	int left;
+	int right;
+};
 
-unordered_map<int, unordered_set<int>> prase_lines_into_map(vector<string> lines);
+struct Lights {
+	unordered_map<int, unordered_set<int>> map;
+    unordered_map<int, pair<int, int>> coords;
+	unordered_set<int> seen = {};
+	vector<int> order = {};
+};
 
-int find_starting_point(unordered_map<int, unordered_set<int>> lightsGrid);
+struct Light {
+    int id;
+    unordered_set<int> connections;
+};
 
-int next_starting_point(unordered_map<int, unordered_set<int>> lightsGrid, int startingPoint);
+Light extractIDsFromLine(string line);
 
-void assign_coords_along_perimeter(vector<int> perimeter, unordered_map<int, unordered_set<int>> lightsGrid, unordered_map<int, pair<int, int>> &coords);
+Lights parse_lines_into_map(vector<string> lines);
 
-pair<unordered_set<int>,vector<int>> get_outer_perimiter(unordered_map<int, unordered_set<int>> lightsGrid, int startingPoint);
+void find_order(Lights &lights, int cornerLight, int pickNext, int squareLength);
 
-void remove_outer_perimeter(unordered_map<int, unordered_set<int>> &lightsGrid, unordered_set<int> perimeter);
-
-bool vec_find_int(vector<int> v);
-
-pair<int, int> getGridShift(pair<int, int> a, pair<int, int> b);
-
-void applyConstantShift(pair<int, int> shift, unordered_map<int, pair<int, int>> &coords);
-
-pair<bool, bool> determineTransform(pair<int, int> actualPointB, pair<int, int> expectedPointB);
+void assign_coords(Lights &lights, int squareLength);

@@ -2,284 +2,205 @@
 #include <iostream>
 #include <utility>
 #include <fstream>
-#include <optional>
 #include <unordered_map>
 #include <unordered_set>
-#include <bits/stdc++.h> // is this real
+#include <bits/stdc++.h>
 #include <cmath>
 
-const int EDGE = 2;
-const int CORNER = 3;
-const int ORIGIN = 4;
+const int CORNER = 2;
+const int EDGE = 3;
+const int INTERNAL = 4;
 
 using namespace std;
 
-pair<int, unordered_set<int>> extractIntegersFromLine(string line) {
-	unordered_set<int> value;
+struct Corner {
+	int id;
+	int left;
+	int right;
+};
+
+struct Lights {
+	unordered_map<int, unordered_set<int>> map;
+    unordered_map<int, pair<int, int>> coords;
+	unordered_set<int> seen = {};
+	vector<int> order = {};
+};
+
+struct Light {
+    int id;
+    unordered_set<int> connections;
+};
+
+Light extractIDsFromLine(string line) {
+	unordered_set<int> ids;
 	string int_substr = "";
-	string key_substr = "";
-	int key;
+	string id_substr = "";
+	int id;
 	int substr_toi;
-	bool isKey = true;
+	bool isID = true;
 	
 	for (size_t i=0; i<line.size(); i++) {
 		char c = line.at(i);
 		if (c == '-') {
-			key = stoi(key_substr);
-			isKey = false;
+			id = stoi(id_substr);
+			isID = false;
 		}
 		else if (c == ',') {
 			substr_toi = stoi(int_substr);
-			value.insert(substr_toi);
+			ids.insert(substr_toi);
 			int_substr = "";
 		}
 		else if (c == '\n') {
 			substr_toi = stoi(int_substr);
-			value.insert(substr_toi);
+			ids.insert(substr_toi);
 			int_substr = "";
-		} else if (isKey) {
-			key_substr += c;
+		} else if (isID) {
+			id_substr += c;
 		} else {
 			int_substr += c;
 		}
 	}
 	
-	pair<int, unordered_set<int>> extracted = {key,value};
-	return extracted;	
+	Light light;
+	light.id = id;
+	light.connections = ids;
+	return light;	
 }
 
-unordered_map<int, unordered_set<int>> prase_lines_into_map(vector<string> lines) {
-	unordered_map<int, unordered_set<int>> inMap;
-	pair<int, unordered_set<int>> extractedIntegers;
+ Lights parse_lines_into_map(vector<string> lines) {
+	Lights lights;	
+	Light light;
 	
 	for (size_t i=0; i<lines.size(); i++) {
-		extractedIntegers = extractIntegersFromLine(lines.at(i));
-		inMap[extractedIntegers.first].insert(extractedIntegers.second.begin(), extractedIntegers.second.end());
-		for (int id : extractedIntegers.second) {
-			inMap[id].insert(extractedIntegers.first);
+		light = extractIDsFromLine(lines.at(i));
+		lights.map[light.id].insert(light.connections.begin(), light.connections.end());
+		for (int id : light.connections) {
+			lights.map[id].insert(light.id);
 		}
 	}
-	return inMap;
+	return lights;
 }
 
-int find_starting_point(unordered_map<int, unordered_set<int>> lightsGrid) {
-	int lightType;
-	int startingPointID;
-	
-	for (auto light : lightsGrid) {
-		if (lightsGrid.size() == 1) {
-			return light.first;
-		}
-		unordered_set<int> connections = light.second;
-		lightType = connections.size();
-		if (lightType == EDGE) {
-			startingPointID = light.first;
-			break;
-		}
-	}
-	return startingPointID;
-}
+void find_order(Lights &lights, int cornerLight, int pickNext, int squareLength) {
 
-int next_starting_point(unordered_map<int, unordered_set<int>> lightsGrid, int startingPoint) {
-	unordered_set<int> connections = lightsGrid.at(startingPoint);
-	optional<int> nextStartingPointID; 
-	
-	for (int oneOverId : connections) {
-		unordered_set<int> oneOver = lightsGrid.at(oneOverId);
-		for (int nestedConnection : oneOver) {
-			int nestedConnectionType = lightsGrid.at(nestedConnection).size();
-			if (nestedConnectionType == ORIGIN) {
-				nextStartingPointID = nestedConnection;
-				break;
-			}
-		}
-		break;
-	}
-	if (nextStartingPointID == nullopt) {
-		return -1;
-	} else {
-		return *nextStartingPointID;
-	}
-}
+	int nextPickNext;
+	int nextCornerLight;
+	int lightsInLayer;
+	int layers = (squareLength / 2) + 1;
 
-//helper
-bool vec_find_int(vector<int> v, int i) {
-	auto it = find(v.begin(), v.end(), i);
-	return it == v.end();
-}
+	for (int i=0; i<layers; i++) {
+		lightsInLayer = (squareLength * 4 - 4);
+		lightsInLayer = (lightsInLayer == 0) ? 1 : lightsInLayer;
+		vector<int> seen;
 
-pair<unordered_set<int>,vector<int>> get_outer_perimiter(unordered_map<int, unordered_set<int>> lightsGrid, int startingPoint) {
-	unordered_set<int> perimeter;
-	int currentID = startingPoint;
-	int previousID = startingPoint;
-	unordered_set<int> connections = lightsGrid.at(startingPoint);
-	vector<int> perimeterInOrder;
-	
-	if (connections.size() == 0) {
-		return {}; // can i do this?
-	} else {
-		perimeter.insert(currentID);
-		if (vec_find_int(perimeterInOrder, currentID)) {
-			perimeterInOrder.push_back(currentID);
-		}
-	}
-	for (int oneOverId : connections) {
-		unordered_set<int> oneOver = lightsGrid.at(oneOverId);
-		currentID = oneOverId;
-		perimeter.insert(currentID);
-		if (vec_find_int(perimeterInOrder, currentID)) {
-			perimeterInOrder.push_back(currentID);
-		}
-		break;
-	}
-	while (currentID != startingPoint) {
-		for(int id : lightsGrid.at(currentID)) { 
-			if (id == previousID) {
-				continue;
-			}
-			else if (lightsGrid.at(id).size() == 4) {
-				continue;
-			} else {
-				perimeter.insert(currentID);
-				if (vec_find_int(perimeterInOrder, currentID)) {
-					perimeterInOrder.push_back(currentID);
-				}
-				previousID = currentID;
-				currentID = id;
-				break;
-			}
-		}
-	}
-	pair<unordered_set<int>,vector<int>> perimeters = {perimeter, perimeterInOrder};
-	return perimeters;
-}
+		//cout << "LightsInLayer: " << lightsInLayer << endl;
 
-void remove_outer_perimeter(unordered_map<int, unordered_set<int>> &lightsGrid, unordered_set<int> perimeter) {
-	unordered_map<int, unordered_set<int>> eraseList = {};
-	
-	for (int id : perimeter) {
-		for (int connection : lightsGrid.at(id)) {
-			if (lightsGrid.at(connection).size() == 4) {
-				eraseList[connection].insert(id);
-			}
-		}
-	}
-	for (auto to_erase : eraseList) {
-		for (auto id_to_erase : to_erase.second) {
-			lightsGrid.at(to_erase.first).erase(id_to_erase);
-		}
-	}
-	for (int id : perimeter) {
-		lightsGrid.erase(id);
-	}
-}
+		lights.order.push_back(cornerLight);
+		seen.push_back(cornerLight);
 
-// PART TWO SOLUTION
-
-//helper function
-pair<int, int> change_direction(pair<int, int> currentDirection) {
-	pair<int, int> right = {1, 0};
-	pair<int, int> down = {0, 1};
-	pair<int, int> left = {-1, 0};
-	pair<int, int> up = {0, -1};
-	if (currentDirection == right) {
-		return down;
-	}
-	else if (currentDirection == down) {
-		return left;
-	}
-	else if (currentDirection == left) {
-			return up;
-	} else {
-		cerr << "switch statement found no cases in change_direction" << endl;
-		return {-666,-666};
-	}
-}
-
-// function assign coords along perimeter 
-// vars:
-// @perimeter - set of integers (lightID)
-// @lightsGrid - map integers (lightID) to their connections (set of lightIDs)
-// @coords [by reference] - map of integers (lightID) to their coordinates on the grid (pair of <int x,int y>)
-// return void
-
-void assign_coords_along_perimeter(vector<int> perimeter, unordered_map<int, unordered_set<int>> lightsGrid, unordered_map<int, pair<int, int>> &coords) {
-	// lets just see if it builds
-	//perimeter = {};
-	//lightsGrid = {};
-	//coords = {};
-	pair<int, int> direction = {1,0};
-	pair<int, int> currentPosition = {0,0};
-	for (size_t i=0; i<perimeter.size(); i++) {
-		int currentLightID = perimeter.at(i);
-		int lightType = lightsGrid.at(currentLightID).size();
-		if (i == 0) {
-			coords[currentLightID] = {0, 0};
-			continue;
+		// if (lights.map.size() == 1) {
+		if (lightsInLayer == 1) {
+			//cout << "map size: " << lights.map.size() << endl;
+			cout << "middle: " << cornerLight << endl;		
+			//cout << "LightsInLayer SHOULD be 1: " << lightsInLayer << endl;
+			//cout << "total visited: " << lights.order.size() << endl;
 		} else {
-			currentPosition.first += direction.first;
-			currentPosition.second += direction.second;
-			coords[currentLightID] = currentPosition;
+
+			int tempCorner;
+			for (int j=0; j<lightsInLayer-1; j++) {
+				lights.order.push_back(pickNext);
+				seen.push_back(pickNext);
+				for (int connection : lights.map.at(pickNext)) {
+					if (connection == cornerLight) {
+						continue;
+					}
+					if (j == 0 && lights.map.at(connection).size() == INTERNAL) {
+						nextCornerLight = connection;
+					}
+					if (j == 1 && lights.map.at(connection).size() == INTERNAL && lightsInLayer == 8) {
+						nextPickNext = cornerLight;
+					} else if (j == 1 && lights.map.at(connection).size() == INTERNAL) {
+						nextPickNext = connection;
+					}
+					if ((lights.map.at(connection).size() == EDGE || lights.map.at(connection).size() == CORNER)) {
+						tempCorner = pickNext;
+						pickNext = connection;
+					}
+				}
+				cornerLight = tempCorner;
+			}
+
+
+			//cout << "seen size: " << seen.size() << endl;
+			//cout << "map size: " << lights.map.size() << endl;
+			for (size_t j=0; j<seen.size(); j++) {
+				int id = seen.at(j);
+				for (int light : lights.map.at(id)) {
+					lights.map.at(light).erase(id);
+				}
+				lights.map.erase(id);
+			}
+			//cout << "updated map size: " << lights.map.size() << endl;
+			cornerLight = nextCornerLight;
+			pickNext = nextPickNext;
+			seen = {};
 		}
-		if (lightType == EDGE) {
-			direction = change_direction(direction);
-		}
+		squareLength = squareLength - 2;
 	}
 }
 
-// function determine constant shift (delta x, delta y) with respect to point 1
-// vars: 
-// @point1_expected - pair of integers (expected x, expected y)
-// @point1_actual - pair of integers (actual x, actual y)
-// return delta of point1_expected and point1_actual (expected x - actual x, expected y - actual y) e.g (1, 3) (5, -1) -> (4, -4)
-pair<int, int> getGridShift(pair<int, int> a, pair<int, int> b) {
-	int deltaX = b.first - a.first;
-	int deltaY = b.second - a.second;
-	pair<int, int> delta = {deltaX, deltaY};
-	return delta;
-}
-
-// function apply constant shift (delta x, delta y) to every point in the grid
-// vars:
-// @delta - pair of integers (delta x, delta y)
-// @coords [by reference] - map of integers (lightID) to their coordinates on the grid (pair of <int x,int y>)
-// return void
-void applyConstantShift(pair<int, int> shift, unordered_map<int, pair<int, int>> &coords) {
-	for (auto vertex : coords) {
-		coords.at(vertex.first).first += shift.first;
-		coords.at(vertex.first).second += shift.second;
+void assign_coords(Lights &lights, int squareLength) {
+	pair <int, int> shift;
+	int maxWidth = 41;
+	int minWidth = 0;
+	int ring = 0;
+	pair <int, int> direction = {1, 0};
+	pair <int, int> position = {0, 0};
+	for (size_t i=0; i<lights.order.size(); i++) {
+		int id = lights.order.at(i);
+		if (i == 0) {
+			position = {0, 0};
+		} else if (i == lights.order.size()-1) {
+			position = {-1, -1}; // idc
+		} else {
+			if (position.first + direction.first == ring && position.second + direction.second == ring) {
+				ring += 1;
+				maxWidth -= 1;
+				minWidth += 1;
+				position = {ring, ring};
+				direction = {1, 0};
+			} else if (position.first + direction.first == maxWidth) {
+				direction = {0,1};
+				position.second += direction.second;
+			} else if (position.first + direction.first < minWidth) {
+				direction = {0,-1};
+				position.second += direction.second;
+			} else if (position.second + direction.second == maxWidth) {
+				direction = {-1, 0};
+				position.first += direction.first;
+			} else if (position.second + direction.second < minWidth) {
+				cout << "don't reach me oh no" << endl;
+			}
+			else {
+				position.first += direction.first;
+				position.second += direction.second;
+			}
+		}
+		// cout << position.first << " " << position.second << endl;
+		lights.coords[id] = {position.first, position.second};
+		if (id == 1) {
+			int shiftX = 47-position.first;
+			int shiftY = 30-position.second;
+			shift = {shiftX, shiftY};
+		}
 	}
+
+	cout << lights.coords.at(1).first + shift.first << ", " << lights.coords.at(1).second + shift.second << endl;
+	cout << lights.coords.at(2).first + shift.first << ", " << lights.coords.at(2).second + shift.second << endl;
+	cout << lights.coords.at(3).first + shift.first << ", " << lights.coords.at(3).second + shift.second<< endl;
+	cout << lights.coords.at(2026).first + shift.first << ", " << lights.coords.at(2026).second + shift.second << endl;
+	//cout << "The light with ID 1 goes at coordinates 47,30." << endl;
+	// cout << "The light with ID 2 goes at coordinates 29,59." << endl;
+	// cout << "The light with ID 3 goes at coordinates 56,35." << endl;
+
 }
-
-// function determine if we need to apply either an x or y axis reflection on the grid by comparing actual point_1 with expected point_2 & point_3
-// vars:
-// @point1 -  pair of integers (x, y)
-// @point(2 or 3)_actual -  pair of integers (x actual, y actual) --> not point1 because we've forced it correct by this point
-// @point(2 or 3)_expected - pair of integers (x expected, y expected)
-// calculate:
-// @point1 -> @point(2 or 3)_actual delta
-// @point1 -> @point(2 or 3)_expected delta
-// if delta_actual.x = -1 * delta_expected.x (we need to transform our grid accross the y axis)
-// if delta_actual.y = -1 * delta_expected.x (we need to transform our grid accross the y axis)
-// return pair <bool transform x, bool transfrom y>
-pair<bool, bool> determineTransform(pair<int, int> actualPointB, pair<int, int> expectedPointB) {
-	pair<bool, bool> shouldTransform = {false, false};
-	actualPointB = {0, 0};
-	expectedPointB = {0, 0};
-	return shouldTransform;
-}
-
-// function apply grid transformation
-// vars:
-// @coords [by reference] - map of integers (lightID) to their coordinates on the grid (pair of <int x,int y>)
-// @transformation - pair <bool transform x, bool transfrom y>
-// calculate:
-// if transform x : swap the sign ( *-1 ) of every point in the darn grid
-// if transform y : swap the sign ( *-1 ) of every point in the darn grid
-// return void
-
-// function get coords
-// vars:
-// @coords - map of integers (lightID) to their coordinates on the grid (pair of <int x,int y>)
-// @lightID - integer representing lights key in the map
-// return - pair<int x, int y>
