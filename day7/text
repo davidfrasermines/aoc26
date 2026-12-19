@@ -1,0 +1,31 @@
+./solution
+id: A at 10606,13707
+id: B 17,-161 from A
+id: C -91,60 from D
+id: E at 10379,13888
+id: G 0,0 from H
+id: SHOVEL between F C
+id: F at 9960,13817
+id: D between E B
+g++ -std=c++20 -g -O0 -Wall -Wextra solution.cpp functions.cpp -o solution
+./solution
+id: A at 10606,13707
+id: B 17,-161 from A
+id: C -91,60 from D
+id: E at 10379,13888
+id: G 0,0 from H
+id: SHOVEL between F C
+id: F at 9960,13817
+id: D between E B
+size of locations: 5
+g++ -std=c++20 -g -O0 -Wall -Wextra solution.cpp functions.cpp -o solution
+./solution
+id: A at 10606,13707
+id: B 17,-161 from A
+id: C -91,60 from D
+id: E at 10379,13888
+id: G 0,0 from H
+id: SHOVEL between F C
+id: F at 9960,13817
+id: D between E B
+size of locations: 8
